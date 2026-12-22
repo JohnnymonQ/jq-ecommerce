@@ -17,6 +17,9 @@ from app.shared.types import UserRole
 
 password_hash = PasswordHash.recommended()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
+optional_oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl="auth/login", auto_error=False
+)
 
 
 @dataclass(frozen=True)
@@ -85,6 +88,22 @@ async def get_current_user(
 CurrentUserDep = Annotated[CurrentUser, Depends(get_current_user)]
 
 
+async def get_optional_user(
+    db: SessionDep, token: Annotated[str | None, Depends(optional_oauth2_scheme)]
+) -> CurrentUser | None:
+    if token is None:
+        return None
+    return await get_current_user(db, token)
+
+
+OptionalUserDep = Annotated[CurrentUser | None, Depends(get_optional_user)]
+
+
 def require_admin(current_user: CurrentUserDep) -> None:
     if current_user.role is not UserRole.ADMIN:
+        raise ForbiddenError
+
+
+def require_staff(current_user: CurrentUserDep) -> None:
+    if current_user.role not in {UserRole.ADMIN, UserRole.STAFF}:
         raise ForbiddenError

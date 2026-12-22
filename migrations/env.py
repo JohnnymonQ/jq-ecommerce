@@ -9,7 +9,8 @@ from alembic import context
 
 from app.core.config import settings
 from app.core.database import Base
-from app.modules.users import models
+from app.modules.catalog import models as catalog_models
+from app.modules.users import models as users_models
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
