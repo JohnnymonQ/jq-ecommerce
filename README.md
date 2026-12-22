@@ -60,6 +60,23 @@ The API is served at http://127.0.0.1:8000 and the interactive docs at http://12
 | `GET`    | `/users/{user_id}` | Owner or admin | Get a user           |
 | `PATCH`  | `/users/{user_id}` | Owner or admin | Update a user        |
 | `DELETE` | `/users/{user_id}` | Owner or admin | Soft delete a user   |
+| `GET`    | `/categories`                              | Public         | List categories              |
+| `GET`    | `/categories/{slug}`                       | Public         | Get a category               |
+| `POST`   | `/categories`                              | Admin or staff | Create a category            |
+| `PATCH`  | `/categories/{category_id}`                | Admin or staff | Update a category            |
+| `DELETE` | `/categories/{category_id}`                | Admin or staff | Soft delete an unused one    |
+| `GET`    | `/products`                                | Public         | List and filter products     |
+| `GET`    | `/products/{slug}`                         | Public         | Get a product                |
+| `POST`   | `/products`                                | Admin or staff | Create a product             |
+| `PATCH`  | `/products/{product_id}`                   | Admin or staff | Update a product             |
+| `DELETE` | `/products/{product_id}`                   | Admin or staff | Soft delete a product        |
+| `POST`   | `/products/{product_id}/images`            | Admin or staff | Add an image                 |
+| `PATCH`  | `/products/{product_id}/images/{image_id}` | Admin or staff | Update an image              |
+| `DELETE` | `/products/{product_id}/images/{image_id}` | Admin or staff | Soft delete an image         |
+
+`GET /products` accepts `category` (slug, includes subcategories), `brand`, `is_featured`, `currency`, `limit` and `offset`.
+
+Products are priced in `PEN` (default) or `USD`. Only admins can see or set `cost_price`. Inactive products and categories are visible to admins and staff only, and an inactive category also hides its subcategories and their products.
 
 `/auth/login` expects form data, with the email in the `username` field. The account is locked for 15 minutes after 5 failed attempts.
 
@@ -85,7 +102,7 @@ Import new model modules in `migrations/env.py` before generating a migration.
 ```
 app/
 ├── core/        shared infrastructure (config, database, security, events)
-├── modules/     one folder per domain (users)
+├── modules/     one folder per domain (users, catalog)
 ├── shared/      common types and the base database model
 └── main.py      application entry point
 migrations/      Alembic migrations
