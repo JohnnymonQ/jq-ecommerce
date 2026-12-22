@@ -1,11 +1,15 @@
 import pytest
 from pydantic import ValidationError
 
-from app.shared.types import Pagination, UserRole
+from app.shared.types import Currency, Pagination, UserRole
 
 
 def test_user_roles():
     assert [role.value for role in UserRole] == ["customer", "admin", "staff"]
+
+
+def test_currencies():
+    assert [currency.value for currency in Currency] == ["PEN", "USD"]
 
 
 def test_pagination_defaults():
